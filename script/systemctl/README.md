@@ -30,8 +30,8 @@ then.
 Hosts set up before the move to Ruby 4.0 run unicorn as root from
 `/etc/init.d/chip-atlas`. unicorn 6.1.0 crashes on Ruby 4.0 (segmentation
 fault in its kgio extension), so the Ruby upgrade and this change go together.
-This procedure has not been run on a real host yet; rehearse it on an instance
-launched from the production AMI first.
+This procedure was rehearsed on 2026-11-30 on an instance launched from the
+production AMI.
 
 1. Install the Ruby version in `.ruby-version` with rbenv, then
    `bundle install` in the repository.
@@ -43,7 +43,10 @@ launched from the production AMI first.
    exists; the unit file now carries that setting.
 4. The app used to run as root. Hand its files to `ubuntu`:
    `sudo chown -R ubuntu:ubuntu log tmp database.sqlite*`.
-5. Install and start the unit as shown above.
+5. Install the unit as shown above, but start it with
+   `sudo systemctl restart chip-atlas` instead of `enable --now`. systemd
+   still counts the old init script's unit as active, so `enable --now` alone
+   starts nothing. Then `sudo systemctl enable chip-atlas`.
 
 nginx needs no change: Puma listens on the same socket,
 `tmp/sockets/unicorn.sock`.
